@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zeerostock Inventory Search</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .search-form { margin-bottom: 20px; }
+    .search-form input, .search-form select { margin-right: 10px; padding: 5px; }
+    .results { margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+  </style>
+</head>
+<body>
+  <h1>Zeerostock Inventory Search</h1>
+  <div class="search-form">
+    <input type="text" id="q" placeholder="Product name">
+    <select id="category">
+      <option value="">All Categories</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Furniture">Furniture</option>
+      <option value="Books">Books</option>
+      <option value="Stationery">Stationery</option>
+    </select>
+    <input type="number" id="minPrice" placeholder="Min Price">
+    <input type="number" id="maxPrice" placeholder="Max Price">
+    <button onclick="search()">Search</button>
+  </div>
+  <div class="results">
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Price</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody">
+      </tbody>
+    </table>
+    <div id="noResults" style="display: none;">No results found</div>
+  </div>
+
+  <script>
+    async function search() {
+      const q = document.getElementById('q').value;
+      const category = document.getElementById('category').value;
+      const minPrice = document.getElementById('minPrice').value;
+      const maxPrice = document.getElementById('maxPrice').value;
+
+      const params = new URLSearchParams();
+      if (q) params.append('q', q);
+      if (category) params.append('category', category);
+      if (minPrice) params.append('minPrice', minPrice);
+      if (maxPrice) params.append('maxPrice', maxPrice);
+
+      const response = await fetch(`http://localhost:3000/search?${params}`);
+      const results = await response.json();
+
+      const tbody = document.getElementById('resultsBody');
+      const noResults = document.getElementById('noResults');
+      tbody.innerHTML = '';
+
+      if (results.length === 0) {
+        noResults.style.display = 'block';
+        document.getElementById('resultsTable').style.display = 'none';
+      } else {
+        noResults.style.display = 'none';
+        document.getElementById('resultsTable').style.display = 'table';
+        results.forEach(item => {
+          const row = `<tr>
+            <td>${item.id}</td>
+            <td>${item.product_name}</td>
+            <td>${item.category}</td>
+            <td>${item.price}</td>
+          </tr>`;
+          tbody.innerHTML += row;
+        });
+      }
+    }
+  </script>
+</body>
+</html>
